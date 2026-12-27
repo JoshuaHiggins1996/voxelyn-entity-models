@@ -65,6 +65,10 @@ Needs a Voxelyn checkout (`voxelynDir` in `gradle.properties`) and JDK 25.
 
     gradlew build          # build/libs/voxelyn-entity-models-<version>.jar
 
+The build runs unit tests for the limits on a model's size, as a server can send a resource pack: parts nested over 64
+deep (a `.jpm` file that refers to itself), over 4,096 parts, 50,000 boxes or 512 uses of `.jpm` files. Such a model is
+reported in the log and vanilla's is kept.
+
 `testpack/voxelyn-entity-models-test` is a small resource pack written for this project: creepers get horns and a
 brow on the head (submodels, rotation, per-face UV) and a tail attached to the body from a `.jpm` file.
 `testpack/world-check.txt` sets the scene up in Voxelyn's dev client and takes screenshots.

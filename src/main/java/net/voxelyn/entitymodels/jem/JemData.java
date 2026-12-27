@@ -21,6 +21,12 @@ import org.jspecify.annotations.Nullable;
 @SuppressWarnings("CanBeFinal")
 public class JemData {
     private static final Gson GSON = new Gson();
+    // Far more than a real model has. A few .jpm files that refer to themselves or each other would otherwise
+    // describe an endless one.
+    private static final int MAX_DEPTH = 64;
+    private static final int MAX_PARTS = 4096;
+    private static final int MAX_BOXES = 50_000;
+    private static final int MAX_FILES_READ = 512;
 
     public String texture = "";
     public int[] textureSize = null;
@@ -31,6 +37,10 @@ public class JemData {
     /** The folder the file is in, with a trailing slash, e.g. {@code optifine/cem/}. */
     private transient String folder;
     private transient String namespace;
+    private transient int depth;
+    private transient int parts;
+    private transient int boxes;
+    private transient int filesRead;
 
     /** Reads and prepares a {@code .jem} file, or returns null when there is none. Throws on a broken file. */
     public static @Nullable JemData read(ResourceManager resources, Identifier file, @Nullable Map<String, String> partNames) {
@@ -71,6 +81,27 @@ public class JemData {
         }
     }
 
+    /** Called as each part starts to be prepared, before its submodels. Throws when the model is too big. */
+    void enter() {
+        if (++depth > MAX_DEPTH) {
+            throw new IllegalArgumentException("submodels nested over " + MAX_DEPTH + " deep: does a .jpm file refer to itself?");
+        }
+        if (++parts > MAX_PARTS) {
+            throw new IllegalArgumentException("over " + MAX_PARTS + " parts");
+        }
+    }
+
+    void leave() {
+        depth--;
+    }
+
+    void countBoxes(int count) {
+        boxes += count;
+        if (boxes > MAX_BOXES) {
+            throw new IllegalArgumentException("over " + MAX_BOXES + " boxes");
+        }
+    }
+
     /** Reads a {@code .jpm} file a part names with {@code "model"}, or null when it is missing. */
     @Nullable PartData readPart(String pathIn) {
         Identifier file = resolve(pathIn, "jpm");
@@ -80,6 +111,9 @@ public class JemData {
         Optional<Resource> resource = resources.getResource(file);
         if (resource.isEmpty()) {
             return null;
+        }
+        if (++filesRead > MAX_FILES_READ) {
+            throw new IllegalArgumentException("over " + MAX_FILES_READ + " uses of .jpm files");
         }
         try (Reader reader = new java.io.InputStreamReader(resource.get().open(), StandardCharsets.UTF_8)) {
             return GSON.fromJson(reader, PartData.class);

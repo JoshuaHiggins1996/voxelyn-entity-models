@@ -32,5 +32,6 @@ Forked from upstream commit `75b4e03` (2026-12-24), from `traben.entity_model_fe
 - Upstream builds `ModelPart` subclasses that can switch model variant and run animations every frame. This fork
   builds plain `ModelPart`s once when a layer is baked: static models only.
 - `JemCube` keeps its own faces and draws them itself instead of writing into vanilla's cube through a Mixin accessor.
+- A model's depth, parts, boxes and `.jpm` files are limited (`jem/JemData`), so a pack can't describe an endless one.
 - Everything else upstream has is not included yet (see README, "Not ported").
 - No upstream art or language files are included. The test pack's models were written for this project.

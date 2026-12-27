@@ -64,6 +64,7 @@ public class PartData {
 
     public void prepare(int[] textureSize, JemData jem) {
         try {
+            jem.enter();
             this.id = "EMF_" + (this.id.isBlank() ? Integer.toString(System.identityHashCode(this)) : this.id);
             if (!model.isEmpty()) {
                 PartData jpm = jem.readPart(model);
@@ -87,6 +88,7 @@ public class PartData {
             rotate[1] = (invY ? -rotate[1] : rotate[1]) * Mth.DEG_TO_RAD;
             rotate[2] = (invZ ? -rotate[2] : rotate[2]) * Mth.DEG_TO_RAD;
 
+            jem.countBoxes(boxes.length);
             for (BoxData box : boxes) {
                 box.prepare(invX, invY, invZ);
             }
@@ -99,6 +101,7 @@ public class PartData {
             for (PartData sub : submodels) {
                 sub.prepare(this.textureSize, jem);
             }
+            jem.leave();
         } catch (Exception e) {
             throw new IllegalArgumentException("Error preparing part data, for part [" + id + "]: " + e.getMessage(), e);
         }
