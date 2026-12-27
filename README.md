@@ -1,0 +1,78 @@
+# Voxelyn Entity Models
+
+Custom entity models from resource packs on [Voxelyn](https://voxelyn.net), in the OptiFine CEM format: `.jem` model
+files and the `.jpm` part files they refer to, in `assets/minecraft/optifine/cem/` (or `emf/cem/`).
+
+**Early port: static models only.** A pack's model replaces or adds to the vanilla model's parts, and vanilla's own
+animation keeps moving them. The pack's own animations do not run yet.
+
+It is a client-side mod; servers do not need it. It does not need Voxelyn Entity Textures, and works alongside it.
+
+## Credit and licence
+
+This is a fork of **[Entity Model Features](https://github.com/Traben-0/Entity_Model_Features) by Traben**, being
+ported from a Mixin mod for Fabric, Forge and NeoForge to a native Voxelyn mod. The file format handling, the part
+name table and the model building rules are Traben's work. This fork is a separate mod: it is not Entity Model
+Features, is not endorsed by its author, and problems with it belong in this project, not the original's issue
+tracker or Discord.
+
+Licensed under the GNU Lesser General Public License, version 3 or later (`LICENSE`), as the original. `NOTICE.md`
+lists what was taken from upstream and what was changed.
+
+## What works
+
+| Feature | State |
+| --- | --- |
+| `.jem` files for vanilla model layers: `<model>.jem` for a main layer, `<model>_<layer>.jem` for others | Checked in game for `creeper.jem` |
+| OptiFine part names (`headwear`, `left_arm`...) mapped to vanilla parts, for every model in upstream's table | Ported (table unchanged); creeper checked |
+| Replace a part, or add to it with `"attach": true` | Checked in game |
+| Boxes with box UV (`textureOffset`), per-face UV (`uvNorth`...), `sizeAdd`, `mirrorTexture` | Box and per-face UV checked in game; mirroring ported, not checked |
+| `submodels` / `submodel`, `translate`, `rotate`, `scale`, `invertAxis` | Checked in game (scale not checked) |
+| `.jpm` part files (`"model": "x.jpm"`), with OptiFine's path rules | Checked in game |
+| Reloading resource packs (F3+T) rebuilds the models | By design (models are built at bake); not checked separately |
+
+## Not ported
+
+- **Animations**: the whole expression engine (`animations` blocks, variables, the math functions, keyframes). The
+  hook for it exists in Voxelyn (`ModelPoseEvents.Posed` fires after every `setupAnim`), and the parts are built so
+  that named parts can be looked up; the parser and evaluator (about 6,000 lines upstream) are the next step.
+- **Model variants**: `creeper2.jem`, `creeper.properties` rules and switching model per entity (upstream shares
+  Entity Texture Features' rule engine for this).
+- **Model textures**: a `.jem` or part `texture` is ignored; the model is drawn with the entity's normal texture.
+- `shadow_size`, attachment points (held items, parrots on shoulders, leashes), `baseId`.
+- Upstream's special cases for file names: armour layers (`helmet`, `chestplate`...), cold and warm mob variants,
+  wolf collars, baby model fallbacks beyond "use the adult's part names", block entity models that need a hint about
+  which block is being baked (chests, signs, beds, banners), boats, player models and arms in first person.
+- Models from other mods' namespaces, and working out part names for a model that is not in the table (parts are
+  matched by their vanilla names then).
+- The model exporter, config screens, debug tools, level-of-detail and culling options, and compatibility code for
+  other mods (Sodium, Iris, physics mods).
+
+## How it hooks the game
+
+Entity Model Features uses about seventy Mixin classes. This mod uses:
+
+- `ctx.entityModels().layerOverride((layer, root) -> newRoot)` (Voxelyn mod API, `net.voxelyn.api.client.render.entity`,
+  added to Voxelyn alongside this port): called every time the game bakes a `ModelLayerLocation`. The mod looks for
+  the layer's `.jem` and returns a rebuilt part tree. Every vanilla part keeps its name, position in the tree and
+  pose, so vanilla's model classes and animation code work unchanged.
+- An access widener (`entity_models.accesswidener`) to read a baked part's boxes and children.
+- For animations later: `ModelPoseEvents.Posed`, which fires after every `setupAnim` in both render phases.
+
+## Building and testing
+
+Needs a Voxelyn checkout (`voxelynDir` in `gradle.properties`) and JDK 25.
+
+    gradlew build          # build/libs/voxelyn-entity-models-<version>.jar
+
+`testpack/voxelyn-entity-models-test` is a small resource pack written for this project: creepers get horns and a
+brow on the head (submodels, rotation, per-face UV) and a tail attached to the body from a `.jpm` file.
+`testpack/world-check.txt` sets the scene up in Voxelyn's dev client and takes screenshots.
+
+## Screenshots
+
+From `testpack/world-check.txt` (in `screenshots/`), run together with Voxelyn Entity Textures and its test pack:
+
+- `emf-creepers.png`: three creepers (back, side, front) drawn from `creeper.jem`: horns and a brow on the head, a
+  tail on the body. The orange pattern is the other mod's emissive overlay, which follows the custom model.
+- `emf-creepers-dark.png`: the same at midnight without night vision.

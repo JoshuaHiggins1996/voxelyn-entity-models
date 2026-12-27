@@ -1,0 +1,7 @@
+{
+  "pack": {
+    "description": "Test pack for Voxelyn Entity Models (original models)",
+    "min_format": 104,
+    "max_format": 104
+  }
+}

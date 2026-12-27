@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "id": "entity_models",
+  "version": "${version}",
+  "name": "Voxelyn Entity Models",
+  "description": "Custom entity models from resource packs in the OptiFine CEM format (.jem and .jpm files). A Voxelyn fork of Entity Model Features by Traben. Early: static models only, no animations yet.",
+  "authors": ["Voxelyn", "Traben (Entity Model Features, the original mod)"],
+  "license": "LGPL-3.0-or-later",
+  "side": "client",
+  "entrypoints": {
+    "client": "net.voxelyn.entitymodels.EntityModelsClient"
+  },
+  "accessWidener": "entity_models.accesswidener",
+  "depends": { "voxelyn": ">=0.1.0", "minecraft": "26.4.1" }
+}

@@ -1,0 +1,49 @@
+{
+  "credit": "Written for the Voxelyn Entity Models test pack. Uses the game's own creeper texture layout.",
+  "textureSize": [64, 32],
+  "models": [
+    {
+      "part": "head",
+      "id": "head",
+      "invertAxis": "xy",
+      "translate": [0, -18, 0],
+      "boxes": [
+        {"coordinates": [-4, 18, -4, 8, 8, 8], "textureOffset": [0, 0]}
+      ],
+      "submodels": [
+        {
+          "id": "horn_left",
+          "invertAxis": "xy",
+          "translate": [3, 26, 0],
+          "rotate": [0, 0, -25],
+          "boxes": [
+            {"coordinates": [-1, 0, -1, 2, 6, 2], "textureOffset": [0, 16]}
+          ]
+        },
+        {
+          "id": "horn_right",
+          "invertAxis": "xy",
+          "translate": [-3, 26, 0],
+          "rotate": [0, 0, 25],
+          "boxes": [
+            {"coordinates": [-1, 0, -1, 2, 6, 2], "textureOffset": [0, 16]}
+          ]
+        },
+        {
+          "id": "brow",
+          "invertAxis": "xy",
+          "translate": [0, 23, -4],
+          "boxes": [
+            {"coordinates": [-5, 0, -1, 10, 1, 1], "uvNorth": [16, 16, 24, 17], "uvUp": [16, 16, 24, 17], "uvDown": [16, 16, 24, 17], "uvEast": [16, 16, 17, 17], "uvWest": [16, 16, 17, 17], "uvSouth": [16, 16, 24, 17]}
+          ]
+        }
+      ]
+    },
+    {
+      "part": "body",
+      "id": "tail",
+      "attach": true,
+      "model": "creeper_tail.jpm"
+    }
+  ]
+}

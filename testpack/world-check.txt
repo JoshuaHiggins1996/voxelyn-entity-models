@@ -1,0 +1,24 @@
+# Voxelyn dev client script (gradlew :loader:runClient -PworldCheck=<this file> -PextraMods=<mod jar>), with the test
+# pack enabled: three creepers (front, side, back) drawn with optifine/cem/creeper.jem: horns and a brow on the head,
+# and a tail from creeper_tail.jpm attached to the body. A zombie stands next to them, unchanged.
+world emf-check flat
+sleep 4
+cmd gamerule spawn_mobs false
+cmd gamerule advance_time false
+cmd difficulty normal
+cmd time set midnight
+cmd weather clear
+cmd tp Dev 0 -60 -3 0 10
+sleep 2
+cmd kill @e[type=!player]
+cmd summon creeper -3 -60 3 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd summon creeper 0 -60 3 {NoAI:1b,PersistenceRequired:1b,Rotation:[90f,0f]}
+cmd summon creeper 3 -60 3 {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f]}
+cmd summon zombie 6 -60 3 {NoAI:1b,PersistenceRequired:1b,Rotation:[180f,0f]}
+cmd effect give Dev night_vision infinite 0 true
+sleep 3
+shot emf-creepers
+cmd effect clear Dev
+sleep 3
+shot emf-creepers-dark
+quit
