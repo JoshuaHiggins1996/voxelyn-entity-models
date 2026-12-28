@@ -6,6 +6,7 @@
   "description": "Custom entity models from resource packs in the OptiFine CEM format (.jem and .jpm files). A Voxelyn fork of Entity Model Features by Traben. Early: static models only, no animations yet.",
   "authors": ["Voxelyn", "Traben (Entity Model Features, the original mod)"],
   "license": "LGPL-3.0-or-later",
+  "icon": "assets/entity_models/icon.png",
   "side": "client",
   "entrypoints": {
     "client": "net.voxelyn.entitymodels.EntityModelsClient"
