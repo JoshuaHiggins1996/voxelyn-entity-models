@@ -22,6 +22,10 @@ Forked from upstream commit `75b4e03` (2026-12-24), from `traben.entity_model_fe
 - `EMFCube` from `parts/EMFModelPartCustom` -> `model/JemCube`
 - the rules of `parts/EMFModelPartRoot.addAndSetVariantOfJem`, `EMFModelPartVanilla` and `EMFModelPartCustom`
   -> `model/JemModelBuilder` (rewritten; each file's header says what it keeps)
+- the names, defaults and meaning of animation functions and variables, and which parts of a file run in what order
+  -> `anim/Formula`, `anim/Live`, `anim/Rig`, `anim/Rules` (written anew)
+- `animation/state/EMFBipedPose` -> `anim/Limbs`; the names and meaning of `animation/EMFAttachment` -> `anim/Anchors`
+- the file names of `EMFModel_ID` and `EMFModelHandler` -> `jem/ModelNames`
 
 ## What was changed
 
@@ -30,7 +34,7 @@ Forked from upstream commit `75b4e03` (2026-12-24), from `traben.entity_model_fe
 - No Mixin. The game is reached through the Voxelyn mod API (`EntityModels.layerOverride`) and a two-line access
   widener (read access to `ModelPart.cubes` and `ModelPart.children`), which is a standard Voxelyn mod feature.
 - Upstream builds `ModelPart` subclasses that can switch model variant and run animations every frame. This fork
-  builds plain `ModelPart`s once when a layer is baked: static models only.
+  builds plain `ModelPart`s once when a layer is baked, and poses them after the game has.
 - `JemCube` keeps its own faces and draws them itself instead of writing into vanilla's cube through a Mixin accessor.
 - A model's depth, parts, boxes and `.jpm` files are limited (`jem/JemData`), so a pack can't describe an endless one.
 - Everything else upstream has is not included yet (see README, "Not ported").

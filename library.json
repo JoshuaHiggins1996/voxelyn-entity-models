@@ -10,15 +10,15 @@
   "licence": {
     "id": "LGPL-3.0-or-later"
   },
-  "summary": "Custom entity models from resource packs in the OptiFine CEM format. Early: static models only, no animations yet.",
-  "description": "Custom entity models from resource packs in the OptiFine CEM format (.jem and .jpm files).\n\nEarly: static models only, no animations yet. It does nothing by itself: it makes resource packs written for these features work. Only needed on your own PC.\n\nThis is a fork of Entity Model Features for the Voxelyn mod loader. It is a separate mod, not made or supported by Traben.",
+  "summary": "Custom entity models and animations from resource packs in the OptiFine CEM format, such as Fresh Animations.",
+  "description": "Custom entity models and animations from resource packs in the OptiFine CEM format (.jem and .jpm files).\n\nWith a pack such as Fresh Animations, mobs get moving faces: they blink, look around, and walk, run and swim in their own way, and their armour goes along with them. The pack isn't included: download it from its own page and turn it on in Resource Packs.\n\nIt does nothing by itself: it makes resource packs written for these features work. Only needed on your own PC.\n\nThis is a fork of Entity Model Features for the Voxelyn mod loader. It is a separate mod, not made or supported by Traben.",
   "credits": [
     {
       "name": "Entity Model Features",
       "author": "Traben",
       "url": "https://github.com/Traben-0/Entity_Model_Features",
       "licence": "LGPL-3.0-or-later",
-      "note": "Ported to the Voxelyn mod loader; static models only so far."
+      "note": "Ported to the Voxelyn mod loader."
     }
   ],
   "sourceUrl": "https://github.com/JoshuaHiggins1996/voxelyn-entity-models",

@@ -2,6 +2,7 @@ package net.voxelyn.entitymodels.jem;
 
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
+import java.util.Map;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
@@ -9,8 +10,7 @@ import org.jspecify.annotations.Nullable;
  * One model part of a {@code .jem} file, or the whole content of a {@code .jpm} file (the field names are the
  * file's keys).
  *
- * <p>From Entity Model Features' {@code EMFPartData} (LGPL-3.0, see NOTICE.md). Left out: attachment points and
- * per-part textures. {@code animations} is read and kept but nothing runs it yet.
+ * <p>From Entity Model Features' {@code EMFPartData} (LGPL-3.0, see NOTICE.md). Left out: per-part textures.
  */
 @SuppressWarnings("CanBeFinal")
 public class PartData {
@@ -33,6 +33,8 @@ public class PartData {
     public boolean attach = false;
     public float scale = 1.0f;
     public LinkedList<LinkedHashMap<String, String>> animations = null;
+    /** Points on this part that held items go to, by OptiFine's name for each. */
+    public @Nullable Map<String, float[]> attachments = null;
     transient @Nullable String originalPart = null;
 
     private void copyFrom(PartData jpmModel) {
@@ -58,6 +60,8 @@ public class PartData {
             this.scale = jpmModel.scale;
         if (animations == null || animations.isEmpty())
             this.animations = jpmModel.animations;
+        if (attachments == null)
+            this.attachments = jpmModel.attachments;
         if (baseId.isBlank())
             this.baseId = jpmModel.baseId;
     }

@@ -15,8 +15,7 @@ import org.jspecify.annotations.Nullable;
  * A {@code .jem} file: an OptiFine format custom entity model (the field names are the file's keys).
  *
  * <p>From Entity Model Features' {@code EMFJemData} (LGPL-3.0, see NOTICE.md). The path rules for {@code .jpm}
- * references are upstream's (OptiFine's). Left out: model textures, shadow size, attachments, and collecting the
- * animations for the animation engine.
+ * references are upstream's (OptiFine's). Left out: model textures and shadow size.
  */
 @SuppressWarnings("CanBeFinal")
 public class JemData {

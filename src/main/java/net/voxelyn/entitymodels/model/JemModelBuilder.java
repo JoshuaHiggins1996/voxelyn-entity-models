@@ -3,10 +3,12 @@ package net.voxelyn.entitymodels.model;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.ModelPart.Cube;
+import net.voxelyn.entitymodels.anim.Animator;
 import net.voxelyn.entitymodels.jem.BoxData;
 import net.voxelyn.entitymodels.jem.JemData;
 import net.voxelyn.entitymodels.jem.PartData;
@@ -22,36 +24,46 @@ import net.voxelyn.entitymodels.jem.PartData;
  * subclasses that can switch between model variants at run time; this builds plain {@code ModelPart}s once, at bake.
  */
 public final class JemModelBuilder {
-    private JemModelBuilder() {}
+    /** The finished model, and which of its parts was made from which part of the file. */
+    public record Built(ModelPart root, Map<PartData, ModelPart> parts) {}
+
+    private final Map<PartData, ModelPart> made = new IdentityHashMap<>();
+    private final Map<String, List<PartData>> byPart = new HashMap<>();
+    private final Collection<String> optifineParts;
+
+    private JemModelBuilder(Collection<String> optifineParts) {
+        this.optifineParts = optifineParts;
+    }
 
     /**
      * @param optifineParts the vanilla part names OptiFine can address in this model (others are hidden along with
      *                      a replaced parent)
      */
-    public static ModelPart build(ModelPart vanillaRoot, JemData jem, Collection<String> optifineParts) {
-        Map<String, List<PartData>> byPart = new HashMap<>();
+    public static Built build(ModelPart vanillaRoot, JemData jem, Collection<String> optifineParts) {
+        JemModelBuilder builder = new JemModelBuilder(optifineParts);
         for (PartData part : jem.models) {
             if (part.part != null) {
-                byPart.computeIfAbsent(part.part, k -> new ArrayList<>()).add(part);
+                builder.byPart.computeIfAbsent(part.part, k -> new ArrayList<>()).add(part);
             }
         }
-        return rebuild("root", vanillaRoot, false, byPart, optifineParts);
+        return new Built(builder.rebuild("root", vanillaRoot, false, true), builder.made);
     }
 
-    private static ModelPart rebuild(String name, ModelPart vanilla, boolean hidden, Map<String, List<PartData>> byPart,
-            Collection<String> optifineParts) {
+    private ModelPart rebuild(String name, ModelPart vanilla, boolean hidden, boolean whole) {
         List<PartData> custom = byPart.getOrDefault(name, List.of());
         boolean replaced = false;
         for (PartData part : custom) {
             replaced |= !part.attach;
         }
-        Map<String, ModelPart> children = new HashMap<>();
+        // The whole model, and the part named "root" some models are drawn from instead, can carry animations.
+        Map<String, ModelPart> children = "root".equals(name) ? new Animator.Carrier() : new HashMap<>();
         for (Map.Entry<String, ModelPart> child : vanilla.children.entrySet()) {
             // A part OptiFine has a name for stands by itself; anything else goes with its replaced or hidden parent.
             boolean hideChild = (replaced || hidden) && !optifineParts.contains(child.getKey());
-            children.put(child.getKey(), rebuild(child.getKey(), child.getValue(), hideChild, byPart, optifineParts));
+            children.put(child.getKey(), rebuild(child.getKey(), child.getValue(), hideChild, false));
         }
-        for (PartData part : custom) {
+        // With a part named "root" inside the whole model, only that one is sure to be drawn.
+        for (PartData part : whole && children.containsKey("root") ? List.<PartData>of() : custom) {
             children.put(unique(children, part.id), custom(part));
         }
         ModelPart rebuilt = new ModelPart(replaced || hidden ? List.of() : vanilla.cubes, children);
@@ -60,7 +72,7 @@ public final class JemModelBuilder {
         return rebuilt;
     }
 
-    private static ModelPart custom(PartData data) {
+    private ModelPart custom(PartData data) {
         Map<String, ModelPart> children = new HashMap<>();
         for (PartData sub : data.submodels) {
             children.put(unique(children, sub.id), custom(sub));
@@ -76,6 +88,7 @@ public final class JemModelBuilder {
         part.yRot = data.rotate[1];
         part.zRot = data.rotate[2];
         part.setInitialPose(part.storePose());
+        made.put(data, part);
         return part;
     }
 
